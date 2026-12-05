@@ -10,12 +10,13 @@ using UnityEngine.Playables;
 
 namespace WizardUtils.Animation
 {
+    [RequireComponent(typeof(Animator))]
     public class SimpleAnimator : MonoBehaviour
     {
         #region Constants
         public AnimationClip[] Clips;
         public float TransitionDuration;
-        private float TransitionRate => 1 / TransitionDuration;
+        private float TransitionRate => TransitionDuration <= 0 ? 1000 : 1 / TransitionDuration;
         #endregion
 
         #region Components
@@ -95,7 +96,21 @@ namespace WizardUtils.Animation
 
             if (gameObject.activeInHierarchy)
             {
-                TransitionCoroutine = StartCoroutine(TransitionStateAsync(stateId));
+                if (TransitionDuration <= 0)
+                {
+                    if (MainMixer.GetInputWeight(stateId) <= 0)
+                    {
+                        MainMixer.GetInput(stateId).SetTime(0);
+                    }
+                    for (int n = 0; n < Clips.Length; n++)
+                    {
+                        MainMixer.SetInputWeight(n, n == stateId ? 1 : 0);
+                    }
+                }
+                else
+                {
+                    TransitionCoroutine = StartCoroutine(TransitionStateAsync(stateId));
+                }
             }
             else
             {
