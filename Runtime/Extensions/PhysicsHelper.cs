@@ -9,6 +9,13 @@ namespace WizardUtils.Extensions
 {
     public static class PhysicsHelper
     {
+        // this is to avoid allocating a lambda every time CompareRaycastHitDistance is lambda'd
+        private static Comparison<RaycastHit> RaycastHitSquareDistanceComparison = CompareRaycastHitDistance;
+        private static int CompareRaycastHitDistance(RaycastHit a, RaycastHit b)
+        {
+            return a.distance.CompareTo(b.distance);
+        }
+
         public static int MaskForLayer(int layer, int maxValidLayer = 31)
         {
             int currentMask = 0;
@@ -19,6 +26,12 @@ namespace WizardUtils.Extensions
             }
 
             return currentMask;
+        }
+
+        public static void SortRaycastHitBufferBySqrDistance(RaycastHit[] buffer, int count)
+        {
+            Span<RaycastHit> span = new Span<RaycastHit>(buffer, 0, count);
+            SpanHelper.InsertionSort(span, RaycastHitSquareDistanceComparison);
         }
     }
 }
